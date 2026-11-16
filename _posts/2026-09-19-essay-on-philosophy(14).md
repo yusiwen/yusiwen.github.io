@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '哲学随笔13#'
+title: '哲学随笔14#'
 categories: ['哲学', 'AI']
 ---
 
