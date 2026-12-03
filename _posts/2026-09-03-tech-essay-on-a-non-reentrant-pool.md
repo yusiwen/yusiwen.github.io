@@ -10,7 +10,7 @@ minfer 是一个用 Rust 从零实现的本地 LLM 推理引擎，支持 Metal�
 
 > 2026-08-29。同一个测试套件，`--test-threads=1` 全绿，默认并行时偶发 abort。崩溃点在 `cpu_backend.rs:598`，而真正的问题在 `kernel.rs` 的线程池。
 
-## cpu_backend.rs:598
+### cpu_backend.rs:598
 
 在 GB10 上跑 `cargo test`，偶尔会崩在同一个位置：
 
@@ -22,7 +22,7 @@ thread '<unnamed>' panicked at src/graph/cpu_backend.rs:598:21
 
 第一反应是内存压力。GB10 是统一内存，测试里又都是真实模型，并行跑几个 P0 级的模型加载，把内存挤爆似乎说得通。但很快就对不上：panic 的类型不是分配失败，是 Rust 对 `slice::from_raw_parts` 的前置条件检查——它检查的不是“还有没有内存”，而是“这块内存现在还算不算有效”。
 
-## panic 说的不是内存不够
+### panic 说的不是内存不够
 
 `cpu_backend.rs:598` 在 `attn_heads` 里。这个函数做的一件事是把注意力头的输入摊给多个 worker 并行算，参与并行的是一个栈上的结构 `AttnCtx`，里面存着裸指针；worker 拿它去构造 slice：
 
@@ -37,7 +37,7 @@ std::slice::from_raw_parts(c.va, ...)
 
 release 不报错这件事，比 debug panic 严重得多。
 
-## 单次提交的协议
+### 单次提交的协议
 
 线程池在 `src/kernel.rs`，是一个进程级的 `Pool`，用 `OnceLock` 保存。`par_for` 和 `cpu_quant_matmul` 都走它，池子的状态是三样东西：`job`、`gen`、`done`。
 
@@ -62,7 +62,7 @@ t5   还有 worker 在执行 A 的区间，读 c.va —— 那块内存已经不
 
 `--test-threads=1` 时永远只有一个调用者，这个窗口不存在。正常推理也只有一条 forward 流，同样碰不到。
 
-## 一把门锁
+### 一把门锁
 
 修法是给 `Pool` 加一把门锁，把 submit → wait 整段串行化：
 
@@ -72,7 +72,7 @@ gate: Mutex<()>
 
 `par_for` 和 `cpu_quant_matmul` 在提交前拿锁、等完再放。worker 线程不拿这把锁——它们只读 `job`——所以不会死锁：提交者持锁期间一定能等到自己这一批完成，而 worker 不需要锁就能干活。单流路径上，这把锁永远没有竞争。
 
-## 让测试能红
+### 让测试能红
 
 修完加了一个回归用例 `par_for_concurrent_submissions_safe`：
 
@@ -88,7 +88,7 @@ gate: Mutex<()>
 
 这个测试在修好之前是红的，在修好之后是绿的。这一点比“跑通了”重要——一个从来没红过的测试，不能证明它守住了什么。
 
-## 那句“我们的用法不会并发”
+### 那句“我们的用法不会并发”
 
 回头看，最值得记的不是 Mutex，是那句“我们的用法不会并发”。
 
