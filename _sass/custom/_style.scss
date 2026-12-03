@@ -231,7 +231,54 @@ body > .container{
 
 #post-pagination{
   font-family: Georgia, 'Times New Roman', Times, serif;
-  margin-bottom: 3em;
+  margin: 3em 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+
+  // Flex children: floats are ignored, so .prev/.next no longer need them.
+  .prev, .next{
+    float: none;
+    margin: 0;
+  }
+
+  ul.pages{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+
+    li.page{
+      display: block;
+      line-height: 1;
+    }
+
+    a, span{
+      display: inline-block;
+      min-width: 1.6em;
+      padding: 0.25em 0.35em;
+      text-align: center;
+    }
+
+    a{
+      color: lighten($gray, 25%);
+      border-bottom: 1px solid transparent;
+    }
+
+    a:hover{
+      color: $greenSpotify;
+      border-bottom-color: $greenSpotify;
+    }
+
+    span.current-page{
+      color: $greenSpotify;
+      font-weight: bold;
+      border-bottom: 2px solid $greenSpotify;
+    }
+  }
 }
 // }}}
 
