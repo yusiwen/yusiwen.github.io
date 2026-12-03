@@ -10,6 +10,10 @@ minfer 是一个用 Rust 从零实现的本地 LLM 推理引擎，支持 Metal�
 
 > 2026-08-29。同一个测试套件，`--test-threads=1` 全绿，默认并行时偶发 abort。崩溃点在 `cpu_backend.rs:598`，而真正的问题在 `kernel.rs` 的线程池。
 
+同一个套件，加 `--test-threads=1` 全绿，默认并行时偶尔 abort 在 `cpu_backend.rs:598`。先怀疑统一内存被挤爆，实际是 `kernel.rs` 里那个进程级线程池不可重入：第二次提交覆盖了第一次的任务，先返回的调用者销毁了栈上的 `AttnCtx`，而 worker 还在读这块内存。debug 构建会 panic，release 构建静默读到失效内存。
+
+<!-- break -->
+
 ### cpu_backend.rs:598
 
 在 GB10 上跑 `cargo test`，偶尔会崩在同一个位置：
