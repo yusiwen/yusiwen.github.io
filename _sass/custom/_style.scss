@@ -329,6 +329,39 @@ hr.endofpost:after{
     line-height: 1.9em;
   }
 
+  // Markdown tables. kramdown emits a bare <table>, and the bootstrap table
+  // stylesheet is commented out in boot/bootstrap.scss, so without these rules
+  // tables fall back to the browser default (no borders, centred headers,
+  // cramped columns).
+  table{
+    width: 100%;
+    margin: 1.8em 0;
+    border-collapse: collapse;
+    font-size: 0.86em;
+    line-height: 1.6em;
+
+    th, td{
+      padding: 0.6em 0.9em;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid lighten($grayLight, 20%);
+    }
+
+    th{
+      font-weight: 600;
+      color: $greenSpotify;
+      border-bottom: 2px solid lighten($grayLight, 8%);
+    }
+
+    tr:last-child td{
+      border-bottom: none;
+    }
+
+    code{
+      font-size: 0.92em;
+    }
+  }
+
   .footnotes{
     // Separator between the article body and the notes.
     margin-top: 3em;
