@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '本地推理引擎实现记录5#：一次被循环顺序污染的批处理测量'
+title: '推理引擎开发记录5#：一次被循环顺序污染的批处理测量'
 categories: ['技术', 'AI', 'minfer']
 ---
 

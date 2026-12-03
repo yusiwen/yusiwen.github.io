@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '本地推理引擎实现记录1#：一次没有起作用的修复'
+title: '推理引擎开发记录1#：一次没有起作用的修复'
 categories: ['技术', 'AI', 'minfer']
 ---
 

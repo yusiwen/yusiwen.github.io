@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '本地推理引擎实现记录4#：一个少了一维的缓存查找键'
+title: '推理引擎开发记录4#：一个少了一维的缓存查找键'
 categories: ['技术', 'AI', 'minfer']
 ---
 

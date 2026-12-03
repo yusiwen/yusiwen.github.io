@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '本地推理引擎实现记录3#：一个不可重入的线程池'
+title: '推理引擎开发记录3#：一个不可重入的线程池'
 categories: ['技术', 'AI', 'minfer']
 ---
 
