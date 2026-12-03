@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '推理引擎开发记录2#：测试报告里的假通过'
+title: '推理引擎开发记录2#'
 categories: ['技术', 'AI', 'minfer']
 ---
 

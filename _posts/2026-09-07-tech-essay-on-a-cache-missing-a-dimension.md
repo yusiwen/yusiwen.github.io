@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '推理引擎开发记录4#：一个少了一维的缓存查找键'
+title: '推理引擎开发记录4#'
 categories: ['技术', 'AI', 'minfer']
 ---
 

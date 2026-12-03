@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '推理引擎开发记录6#：113 条优化记录里的 15 次回滚'
+title: '推理引擎开发记录6#'
 categories: ['技术', 'AI', 'minfer']
 ---
 
