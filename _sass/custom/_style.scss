@@ -241,6 +241,11 @@ body > .container{
   .prev, .next{
     float: none;
     margin: 0;
+
+    &.disabled span{
+      color: lighten($grayLight, 35%);
+      cursor: default;
+    }
   }
 
   ul.pages{
