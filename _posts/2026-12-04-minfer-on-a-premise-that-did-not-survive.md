@@ -12,15 +12,27 @@ categories: ['技术', 'AI', 'minfer']
 
 minfer 是一个用 Rust 从零实现的本地 LLM 推理引擎，支持 Metal、CUDA 和 CPU 三种后端；本文记录的坑都出自它的开发过程，代码在 [github.com/yusiwen/minfer](https://github.com/yusiwen/minfer)。
 
-2026 年 12 月 2 日，我开始着手解决一个关于优化`ffn_down` 性能的 issue ，目前一共推进了五个阶段：四次结构改动全部回滚，其中一次连数值校验都没过。这一周最终落地 +26.4%，却没有一个百分点来自我自认为的理由——关闭之后的一次归因，把原因说得更清楚了。
+2026 年 12 月 2 日，我开始着手解决一个关于优化`ffn_down` 性能的 issue ，花了2天一共推进了五个阶段：后四次的结构改动全部回滚，其中一次连数值校验都没过。这次失败的优化最终落地 +26.4%的性能提升，但是却不是我自认为的问题——关闭之后的一次归因，把原因说得更清楚了。
 
 <!-- break -->
 
 ### 一个看起来无懈可击的前提
 
-Issue #882 的标题，我写的是「the `ffn_down` tile/staging redesign (instructions, not sectors)」。前半句是目标，后半句是我对这个性能问题的判断。
+Issue #882 的标题，写的是「the `ffn_down` tile/staging redesign (instructions, not sectors)」。前半句是我计划的目标，后半句是我对这个性能问题的判断。
 
-我判断的依据很硬：因为`ffn_down` 的 mma 数与 llama.cpp 完全相同，都是 1 572 864；总指令数是它的 2.22 倍，LSU 3.37 倍，global-load sectors 3.03 倍。
+我判断的依据很硬：
+
+```bash
+sudo -n ncu --kernel-name regex:mmq_nt_kernel \
+  --launch-skip 0 --launch-count 7 \
+  --metrics gpu__time_duration.sum,\
+l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum,\
+smsp__inst_executed.sum \
+  /lib/ld-linux-aarch64.so.1 --library-path /usr/lib/aarch64-linux-gnu:/usr/local/cuda-13.0/lib64 \
+  ./target/release/minfer bench -p 2048 -n 0 -r 1 --n-ctx 4096 <model.gguf>
+```
+
+我通过ncu测量的结果中`ffn_down` 的 mma 数与 llama.cpp 完全相同，都是 1 572 864；总指令数是它的 2.22 倍，LSU 3.37 倍，global-load sectors 3.03 倍。
 
 同样的矩阵乘，指令多了一倍多，慢的那部分就是指令——这个推理看不出漏洞。我据此写了五阶段计划，每阶段预注册一个 bar，并加了一条：没达到就记录并回滚。
 
