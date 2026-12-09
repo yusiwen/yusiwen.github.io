@@ -12,7 +12,7 @@ categories: ['技术', '图形', 'webgl']
 
 前两天Qwen4-35B-A3B这个开源模型公布了，我看到一个[评测视频](https://www.reddit.com/r/unsloth/comments/1ycdvpb/)里，让模型输出一个流体的效果，我非常喜欢这个效果酷炫的样子，就花时间研究了一下它：Navier-Stokes 方程。
 
-复刻出来的是一个单文件 WebGL2 稳定流体 demo：无第三方依赖、离线能跑，代码在 [github.com/yusiwen/fluid-webgl](https://github.com/yusiwen/fluid-webgl)，也可以[在线玩](https://yusiwen.cn/fluid-webgl/)。
+复刻出来的是一个单文件 WebGL2 稳定流体 demo：无第三方依赖、离线能跑，代码在 [github.com/yusiwen/webgl-lab](https://github.com/yusiwen/webgl-lab)，也可以[在线玩](https://yusiwen.cn/webgl-lab/fluid/)。
 
 为了效率，我写的这条管线里没有一个 pass 是精确的：平流是无条件稳定的近似，压力只解了二十次 Jacobi，涡量是人为补回去的，染料比速度场细二十八倍，泛光靠一个阈值决定谁发光。可它看起来是对的。这篇讲这条链上每一层各自牺牲了什么、又把代价藏在了哪里。
 
