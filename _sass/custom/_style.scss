@@ -414,6 +414,30 @@ hr.endofpost:after{
     }
   }
 
+  // Figures. Posts are text by default; the fluid demo needs one image.
+  // The global `img { max-width: 100% }` already keeps it inside the column,
+  // these rules only add the caption treatment the theme lacks.
+  figure{
+    margin: 2em 0;
+
+    img{
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    figcaption{
+      margin-top: 0.7em;
+      font-size: 0.82em;
+      line-height: 1.6em;
+      color: $grayLight;
+      text-align: center;
+      text-indent: 0;
+    }
+  }
+
   .footnotes{
     // Separator between the article body and the notes.
     margin-top: 3em;
