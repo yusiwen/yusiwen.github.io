@@ -1,0 +1,30 @@
+{% assign rec_count = 0 %}
+{% for item in site.data.recommended %}
+  {% assign rec = site.posts | where: "slug", item.slug | first %}
+  {% if rec %}{% assign rec_count = rec_count | plus: 1 %}{% endif %}
+{% endfor %}
+
+{% if rec_count > 0 %}
+<aside class="home-aside" aria-labelledby="aside-recommended">
+  <h2 class="aside-title" id="aside-recommended">推荐文章</h2>
+  <ol class="recommended-list">
+    {% assign rec_number = 0 %}
+    {% for item in site.data.recommended %}
+      {% assign rec = site.posts | where: "slug", item.slug | first %}
+      {% if rec %}
+        {% assign rec_number = rec_number | plus: 1 %}
+        <li>
+          <a href="{{ rec.url }}">
+            <span class="rec-index" aria-hidden="true">{% if rec_number < 10 %}0{% endif %}{{ rec_number }}</span>
+            <span class="rec-body">
+              <span class="rec-title">{{ item.title | default: rec.title | escape }}</span>
+              <span class="rec-meta">{% if item.note %}{{ item.note | escape }}{% else %}{{ rec.date | date: "%Y.%m.%d" }}{% endif %}</span>
+            </span>
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ol>
+  <a class="aside-more" href="/categories.html">按分类浏览全部文章 →</a>
+</aside>
+{% endif %}

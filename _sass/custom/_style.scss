@@ -9,6 +9,8 @@ Contents
   a. Pagination
   b. Post Style
 4. Footer
+5. Home Page: Recommended Rail
+6. Responsive / Mobile
 ================================
 */
 
@@ -484,7 +486,192 @@ footer .container{
 }
 // }}}
 
-// 5. Responsive / Mobile {{{
+// 5. Home Page: Recommended Rail {{{
+// --------------------------------------------------
+// The home page keeps its 58em reading column exactly where it is; the empty
+// right margin is used for a narrow recommendation rail. The grid's outer 1fr
+// columns are the page margins, so the reading column stays centred at every
+// width. Below 90em the rail drops under the post list instead (see below).
+main.container.home-layout{
+  max-width: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 58em) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+}
+
+.home-header{
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0 1em;
+}
+
+.home-main{
+  grid-column: 2;
+  grid-row: 2;
+  // Keep long code blocks from widening the grid column.
+  min-width: 0;
+  padding: 0 1em;
+}
+
+.home-aside{
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: start;
+  // Follow the list while scrolling, but leave the fixed hamburger clear.
+  position: sticky;
+  top: 2.5em;
+  align-self: start;
+  width: 18em;
+  margin: 2em 0 0 2.5em;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  .aside-title{
+    margin: 0;
+    padding-top: 0.9em;
+    border-top: 2px solid $greenSpotify;
+    color: $greenSpotify;
+    font-size: 0.95em;
+    font-weight: normal;
+    letter-spacing: 0.14em;
+  }
+}
+
+.recommended-list{
+  list-style: none;
+  // Leave a clear breath between the rail heading and the first title.
+  margin: 2em 0 0;
+  padding: 0;
+
+  li{
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+
+    &:first-child{
+      border-top: none;
+    }
+  }
+
+  a{
+    display: grid;
+    grid-template-columns: 1.7em minmax(0, 1fr);
+    column-gap: 0.3em;
+    padding: 0.85em 0;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible{
+      .rec-index,
+      .rec-title{
+        color: $greenSpotify;
+      }
+
+      .rec-title{
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+    }
+  }
+
+  .rec-index{
+    font-size: 0.78em;
+    line-height: 2.05;
+    color: lighten($gray, 40%);
+    @include transition(color 0.15s ease-in-out);
+  }
+
+  .rec-title{
+    display: block;
+    font-family: 'Texts';
+    font-size: 1.05em;
+    line-height: 1.55;
+    color: $grayDark;
+    @include transition(color 0.15s ease-in-out);
+  }
+
+  .rec-meta{
+    display: block;
+    margin-top: 0.35em;
+    font-size: 0.76em;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    color: lighten($gray, 32%);
+  }
+}
+
+.aside-more{
+  display: inline-block;
+  margin-top: 1.4em;
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+  color: $grayLight;
+
+  &:hover{
+    color: $greenSpotify;
+  }
+}
+
+// Not enough room for a right margin rail: stack it after the post list.
+@media (max-width: 89.99em){
+  main.container.home-layout{
+    display: block;
+    max-width: 58em;
+    margin: 0 auto;
+    padding: 0 1em;
+  }
+
+  .home-header,
+  .home-main{
+    padding: 0;
+  }
+
+  .home-aside{
+    position: static;
+    width: auto;
+    margin: 3em 0 1em;
+    padding-top: 1.4em;
+    border-top: 1px solid lighten($grayLight, 20%);
+
+    .aside-title{
+      padding-top: 0;
+      border-top: none;
+    }
+  }
+
+  .recommended-list{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5em;
+
+    // Two items per row: only the row starts keep their separator.
+    li:nth-child(2){
+      border-top: none;
+    }
+  }
+}
+
+@media (max-width: 48em){
+  .home-aside{
+    margin-top: 2.5em;
+  }
+
+  .recommended-list{
+    display: block;
+
+    li:nth-child(2){
+      border-top: 1px solid rgba(0, 0, 0, 0.07);
+    }
+  }
+}
+
+@media print{
+  .home-aside{
+    display: none;
+  }
+}
+// }}}
+
+// 6. Responsive / Mobile {{{
 // --------------------------------------------------
 
 // Single-column layout on small screens (roughly <= 768px).

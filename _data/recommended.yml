@@ -1,0 +1,32 @@
+# Curated posts shown in the "推荐文章" rail on the home page.
+#
+# Each entry:
+#   slug  - post file name without the date prefix and the .md suffix, e.g.
+#           2026-12-08-webgl-on-a-fluid-that-hides-its-error.md
+#           -> webgl-on-a-fluid-that-hides-its-error
+#   title - the line shown in the rail. The post front matter title is only the
+#           series name ("图形开发记录1#"), so the descriptive heading from the
+#           article body is repeated here.
+#   note  - optional one-line reason for recommending the post. When present it
+#           replaces the date under the title.
+#
+# The list order is the display order: put the strongest pick first. A slug that
+# no longer matches a post is skipped, so deleting a post never breaks the build.
+
+- slug: webgl-on-a-fluid-that-hides-its-error
+  title: 一个把误差藏起来的流体：Navier-Stokes 方程
+
+- slug: minfer-on-a-premise-that-did-not-survive
+  title: 一个被自己的数据推翻的优化前提
+
+- slug: reading-review-2026(1)
+  title: 读书整理与回顾：（2）AI 与哲学
+
+- slug: essay-on-philosophy(6)
+  title: 那一只没有手的肉身：身体（Leib）与躯体（Körper）
+
+- slug: essay-on-philosophy(4)
+  title: 人工智能与身体：海德格尔眼中的那把锤子
+
+- slug: essay-on-philosophy(3)
+  title: 人工智能与黑格尔：被忽视的对话
