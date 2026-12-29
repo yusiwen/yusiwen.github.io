@@ -1,6 +1,6 @@
 ---
 layout: post_page
-title: '推理引擎开发记录9#：量化跑了两遍，和一份没人读的 f32 激活'
+title: '推理引擎开发记录9#'
 categories: ['技术', 'AI', 'minfer']
 ---
 
