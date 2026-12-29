@@ -452,13 +452,26 @@ hr.endofpost:after{
       p{
         // Keep note text at the li size: a second 0.8em here compounded to 0.64em.
         font-size: 1em;
-        line-height: 1em;
+        // 1em here made wrapped notes overlap: inline code adds padding and a
+        // border, so a second line sits on top of the first. Keep real leading.
+        line-height: 1.7em;
         margin: 0 0 5px;
       }
     }
 
     a{
       border-bottom: 1px dotted rgba(162,162,162,0.8);
+    }
+
+    // A note referenced twice gets two arrows; keep them apart from the text
+    // and from each other, and give the superscript number its own gap.
+    a.reversefootnote{
+      margin-left: 0.35em;
+      white-space: nowrap;
+
+      sup{
+        margin-left: 2px;
+      }
     }
   }
 }
