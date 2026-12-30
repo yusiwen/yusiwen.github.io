@@ -374,6 +374,14 @@ hr.endofpost:after{
     color: lighten($gray, 10%);
   }
 
+  // A post opens with an h3 (the piece's own title; the series number lives in
+  // the h2 above). Bootstrap gives every heading just 10px of margin, which
+  // glued that title to the epigraph right under it. Give the opening heading
+  // more room below, and leave the rest of the body's headings as they were.
+  section > h3:first-child{
+    margin-bottom: 0.9em;
+  }
+
   p{
     margin: 0 0 20px;
     text-indent: 2em;
