@@ -39,6 +39,12 @@ hr{
   border-bottom: none;
 }
 
+// Elements the tag filter shows and hides carry the [hidden] attribute; an
+// author display rule (e.g. #post-pagination's flex) would otherwise beat it.
+[hidden]{
+  display: none !important;
+}
+
 blockquote{
   border-left: 5px solid #D8D8D8;
   background-color: #eee;
@@ -534,6 +540,66 @@ main.container.home-layout{
   // Keep long code blocks from widening the grid column.
   min-width: 0;
   padding: 0 1em;
+}
+
+// Tag filter above the home page post list. Its buttons filter the embedded
+// post data (see #post-data in index.html) and swap the paginated list for the
+// matches; "全部" puts the paginated list back.
+.tag-filter{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45em 0.55em;
+  margin: 2.2em 0 0;
+  font-family: 'Raleway', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  .tag-filter-btn{
+    font: inherit;
+    font-size: 0.82em;
+    line-height: 1.7;
+    letter-spacing: 0.05em;
+    padding: 0.15em 0.8em;
+    border: 1px solid rgba($greenSpotify, 0.4);
+    border-radius: 4px;
+    background-color: rgba($greenSpotify, 0.08);
+    color: darken($greenSpotify, 8%);
+    cursor: pointer;
+    @include transition(all 0.15s ease-in-out);
+
+    &:hover,
+    &:focus-visible{
+      background-color: rgba($greenSpotify, 0.2);
+    }
+
+    &.is-active{
+      background-color: $greenSpotify;
+      border-color: $greenSpotify;
+      color: $white;
+    }
+
+    .tag-filter-count{
+      margin-left: 0.45em;
+      font-size: 0.78em;
+      color: lighten($gray, 25%);
+      @include transition(color 0.15s ease-in-out);
+    }
+
+    &.is-active .tag-filter-count{
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+
+  .tag-filter-note{
+    margin-left: auto;
+    font-size: 0.8em;
+    letter-spacing: 0.04em;
+    color: $grayLight;
+  }
+}
+
+// The list sits closer to the filter bar than it does to the page heading.
+.tag-filter + .entries{
+  margin-top: 1.4em;
 }
 
 .home-aside{

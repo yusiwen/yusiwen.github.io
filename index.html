@@ -11,7 +11,20 @@ title: 斯文怪谈
         <div class="sub-title">{{ site.sub-title }}</div>
       </header>
       <div class="home-main">
-        <ul class="entries">
+        <div class="tag-filter" id="tag-filter" role="group" aria-label="按标签筛选">
+          <button type="button" class="tag-filter-btn is-active" data-tag="" aria-pressed="true">全部</button>
+          {%- capture tag_pairs -%}
+            {%- for cat in site.categories -%}{{ cat[1] | size | prepend: '000' | slice: -3, 3 }}|{{ cat[0] }}{%- unless forloop.last -%};{%- endunless -%}{%- endfor -%}
+          {%- endcapture -%}
+          {%- assign tag_pairs = tag_pairs | split: ';' | sort | reverse -%}
+          {%- for pair in tag_pairs -%}
+            {%- assign bits = pair | split: '|' -%}
+          <button type="button" class="tag-filter-btn" data-tag="{{ bits[1] }}" aria-pressed="false">{{ bits[1] }}<span class="tag-filter-count">{{ bits[0] | plus: 0 }}</span></button>
+          {%- endfor -%}
+          <span class="tag-filter-note" id="tag-filter-note" aria-live="polite"></span>
+        </div>
+
+        <ul class="entries" id="entries-default">
         {% for post in paginator.posts %}
           <li>
             <a href="{{ post.url }}">
@@ -26,6 +39,8 @@ title: 斯文怪谈
           </li>
         {% endfor %}
         </ul>
+
+        <ul class="entries" id="entries-filtered" hidden></ul>
 
         <div id="post-pagination">
           {% if paginator.previous_page %}
@@ -72,6 +87,15 @@ title: 斯文怪谈
           </p>
           {% endif %}
         </div>
+
+        <script id="post-data" type="application/json">
+        [
+        {%- for post in site.posts -%}
+          {"title":{{ post.title | jsonify }},"url":{{ post.url | jsonify }},"date":{{ post.date | date: "%d %B %Y" | jsonify }},"categories":{{ post.categories | jsonify }},"more":{% if post.content contains '<!-- break -->' %}true{% else %}false{% endif %},"excerpt":{{ post.content | split: '<!-- break -->' | first | jsonify | replace: '</', '<\/' }}}
+          {%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+        ]
+        </script>
       </div>
 
       {% include recommended.html %}
