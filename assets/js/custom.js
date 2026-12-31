@@ -1,21 +1,71 @@
 //custom js goes here
-(function(document) {
+(function(document, window) {
   var toggle = document.querySelector('.sidebar-toggle');
   var sidebar = document.querySelector('#sidebar');
   var checkbox = document.querySelector('#sidebar-checkbox');
+  if (!toggle || !sidebar || !checkbox) { return; }
+
+  // On a wide screen the drawer fits in the margin beside the centred reading
+  // column, so open it by default. Its state still lives in the checkbox (the
+  // hamburger keeps working); a collapse the user asked for is remembered.
+  // 1500px is where the 14rem drawer clears the column *and* the home button
+  // that hangs off the column's left edge on post pages.
+  var wide = window.matchMedia('(min-width: 1500px)');
+  var STORAGE_KEY = 'sidebar-collapsed';
+
+  function storedCollapsed() {
+    try { return window.localStorage.getItem(STORAGE_KEY) === '1'; }
+    catch (e) { return false; }
+  }
+
+  function remember() {
+    if (!wide.matches) { return; }
+    try {
+      if (checkbox.checked) {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(STORAGE_KEY, '1');
+      }
+    } catch (e) { /* storage unavailable: the drawer just reopens next time */ }
+  }
+
+  function applyWidth() {
+    checkbox.checked = wide.matches ? !storedCollapsed() : false;
+  }
+
+  // Only act when the viewport actually crosses the breakpoint: a plain resize
+  // on a narrow window must not close a drawer the user opened by hand.
+  var lastWide = wide.matches;
+
+  function onWidthChange() {
+    if (wide.matches === lastWide) { return; }
+    lastWide = wide.matches;
+    applyWidth();
+  }
 
   document.addEventListener('click', function(e) {
     var target = e.target;
 
     if (target === toggle) {
       checkbox.checked = !checkbox.checked;
+      remember();
       e.preventDefault();
-    } else if (checkbox.checked && !sidebar.contains(target)) {
-      /* click outside the sidebar when sidebar is open */
+    } else if (checkbox.checked && !sidebar.contains(target) && !wide.matches) {
+      /* click outside the sidebar when the sidebar is open */
       checkbox.checked = false;
     }
   }, false);
-})(document);
+
+  window.addEventListener('resize', onWidthChange);
+
+  if (wide.addEventListener) {
+    wide.addEventListener('change', onWidthChange);
+  } else if (wide.addListener) {
+    wide.addListener(onWidthChange);
+  }
+
+  applyWidth();
+})(document, window);
 
 // Tag filter on the home page post list.
 // Every post is embedded in the page as JSON (#post-data); picking a tag swaps
