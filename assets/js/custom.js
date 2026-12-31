@@ -19,8 +19,8 @@
 
 // Tag filter on the home page post list.
 // Every post is embedded in the page as JSON (#post-data); picking a tag swaps
-// the paginated list for the matching posts, since pagination only applies to
-// the unfiltered "全部" view.
+// the paginated list for the matching posts and pages them the same way the
+// server-rendered list does (10 per page, see `paginate` in _config.yml).
 (function(document) {
   var dataEl = document.getElementById('post-data');
   if (!dataEl) { return; }
@@ -32,10 +32,13 @@
   var list = document.getElementById('entries-default');
   var filtered = document.getElementById('entries-filtered');
   var pager = document.getElementById('post-pagination');
+  var filteredPager = document.getElementById('filtered-pagination');
   var note = document.getElementById('tag-filter-note');
   if (!bar || !list || !filtered) { return; }
 
+  var PAGE_SIZE = 10;
   var buttons = bar.querySelectorAll('.tag-filter-btn');
+  var state = { tag: '', page: 1 };
 
   function categoriesOf(post) {
     if (Object.prototype.toString.call(post.categories) === '[object Array]') {
@@ -53,17 +56,52 @@
       '</a></li>';
   }
 
-  function select(tag) {
+  // The same markup jekyll-paginate renders, so the shared pager styles fit.
+  function pagerHtml(page, totalPages) {
+    var out = [];
+    var p;
+
+    if (page > 1) {
+      out.push('<p class="prev"><a href="#" data-page="' + (page - 1) + '">Previous</a></p>');
+    } else {
+      out.push('<p class="prev disabled"><span>Previous</span></p>');
+    }
+
+    out.push('<ul class="pages">');
+    for (p = 1; p <= totalPages; p++) {
+      if (p === page) {
+        out.push('<li class="page"><span class="current-page">' + p + '</span></li>');
+      } else {
+        out.push('<li class="page"><a href="#" data-page="' + p + '">' + p + '</a></li>');
+      }
+    }
+    out.push('</ul>');
+
+    if (page < totalPages) {
+      out.push('<p class="next"><a href="#" data-page="' + (page + 1) + '">Next</a></p>');
+    } else {
+      out.push('<p class="next disabled"><span>Next</span></p>');
+    }
+
+    return out.join('');
+  }
+
+  function apply(tag, page) {
     var i;
+
     for (i = 0; i < buttons.length; i++) {
       var on = buttons[i].getAttribute('data-tag') === tag;
       buttons[i].classList.toggle('is-active', on);
       buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
+    state.tag = tag;
+    state.page = page;
+
     if (!tag) {
       filtered.hidden = true;
       filtered.innerHTML = '';
+      if (filteredPager) { filteredPager.hidden = true; filteredPager.innerHTML = ''; }
       list.hidden = false;
       if (pager) { pager.hidden = false; }
       if (note) { note.textContent = ''; }
@@ -74,31 +112,70 @@
       return categoriesOf(post).indexOf(tag) !== -1;
     });
 
-    filtered.innerHTML = matched.map(itemHtml).join('');
+    var totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+    if (page > totalPages) { page = totalPages; }
+    if (page < 1) { page = 1; }
+    state.page = page;
+
+    filtered.innerHTML = matched
+      .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+      .map(itemHtml)
+      .join('');
     filtered.hidden = false;
     list.hidden = true;
     if (pager) { pager.hidden = true; }
     if (note) { note.textContent = matched.length + ' 篇'; }
+
+    if (filteredPager) {
+      filteredPager.innerHTML = totalPages > 1 ? pagerHtml(page, totalPages) : '';
+      filteredPager.hidden = totalPages <= 1;
+    }
+  }
+
+  function syncHash() {
+    var hash = '';
+    if (state.tag) {
+      hash = '#tag=' + encodeURIComponent(state.tag);
+      if (state.page > 1) { hash += '&page=' + state.page; }
+    }
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', hash || (window.location.pathname + window.location.search));
+    }
+  }
+
+  function stateFromHash() {
+    var hash = window.location.hash.replace(/^#/, '');
+    var tag = /(?:^|&)tag=([^&]*)/.exec(hash);
+    var page = /(?:^|&)page=(\d+)/.exec(hash);
+    return {
+      tag: tag ? decodeURIComponent(tag[1]) : '',
+      page: page ? parseInt(page[1], 10) : 1
+    };
   }
 
   bar.addEventListener('click', function(e) {
     var btn = e.target.closest ? e.target.closest('.tag-filter-btn') : null;
     if (!btn) { return; }
-    var tag = btn.getAttribute('data-tag');
-    select(tag);
-    if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, '', tag
-        ? '#tag=' + encodeURIComponent(tag)
-        : window.location.pathname + window.location.search);
-    }
+    apply(btn.getAttribute('data-tag'), 1);
+    syncHash();
   });
 
-  function tagFromHash() {
-    var match = /^#tag=(.*)$/.exec(window.location.hash);
-    return match ? decodeURIComponent(match[1]) : '';
+  if (filteredPager) {
+    filteredPager.addEventListener('click', function(e) {
+      var link = e.target.closest ? e.target.closest('a[data-page]') : null;
+      if (!link) { return; }
+      e.preventDefault();
+      apply(state.tag, parseInt(link.getAttribute('data-page'), 10));
+      syncHash();
+      if (bar.scrollIntoView) { bar.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
   }
 
-  window.addEventListener('hashchange', function() { select(tagFromHash()); });
+  window.addEventListener('hashchange', function() {
+    var s = stateFromHash();
+    apply(s.tag, s.page);
+  });
 
-  select(tagFromHash());
+  var initial = stateFromHash();
+  apply(initial.tag, initial.page);
 })(document);

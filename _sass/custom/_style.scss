@@ -237,7 +237,11 @@ body > .container{
   float: left;
 }
 
-#post-pagination{
+// Pager under the post list. #post-pagination is the server-rendered one
+// (jekyll-paginate); #filtered-pagination is built by the tag filter in
+// custom.js for its own result set — same markup, so they share these rules.
+#post-pagination,
+#filtered-pagination{
   font-family: Georgia, 'Times New Roman', Times, serif;
   margin: 3em 0;
   display: flex;
